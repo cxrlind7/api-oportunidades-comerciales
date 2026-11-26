@@ -5,8 +5,10 @@ using Oportunidades.Application.Validation;
 
 namespace Oportunidades.Tests.Unit;
 
+// Pruebas UNITARIAS del validador (sin base de datos ni HTTP).
 public class OportunidadValidatorTests
 {
+    // Los espacios al inicio y al final se deben quitar.
     [Fact]
     public void Crear_QuitaEspaciosDeNombreYCliente()
     {
@@ -15,6 +17,11 @@ public class OportunidadValidatorTests
         resultado.Should().Be(("ERP", "ACME", 1500.50m));
     }
 
+    // Montos inválidos: cero, negativo y con 3 decimales.
+    // Van como texto y se convierten con decimal.Parse porque los atributos
+    // [InlineData] de C# no aceptan valores decimal directamente.
+    // CultureInfo.InvariantCulture = usar el punto "." como separador decimal
+    // sin importar la configuración regional de la computadora.
     [Theory]
     [InlineData("0")]
     [InlineData("-1")]
@@ -25,6 +32,7 @@ public class OportunidadValidatorTests
 
         var accion = () => OportunidadValidator.ValidarCreacion(request);
 
+        // Debe lanzar el error de validación y señalar el campo montoEstimado.
         accion.Should().Throw<RequestValidationException>()
             .Which.Errors.Should().ContainKey("montoEstimado");
     }
